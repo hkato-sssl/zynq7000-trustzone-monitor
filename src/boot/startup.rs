@@ -49,6 +49,7 @@ core::arch::global_asm!(
         bne     boot_secondary
 
         bl      clean_and_invalidate_all_l1_d_cache
+        bl      copy_data_section
         bl      clear_bss_section
         bl      kmain
         b       .
@@ -120,19 +121,39 @@ core::arch::global_asm!(
         dsb
         bx      lr
 
+    copy_data_section:
+        .extern __sidata
+        .extern __sdata
+        .extern __edata
+
+        ldr     r0, =__sidata
+        ldr     r1, =__sdata
+        teq     r0, r1
+        bxeq    lr
+
+        ldr     r2, =__edata
+        subs    r2, r2, r1
+        bxeq    lr
+0:
+        ldr     ip, [r0], #4
+        str     ip, [r1], #4
+        subs    r2, r2, #4
+        bne     0b
+
+        bx      lr
+    
     clear_bss_section:
         // This function requires __sbss and __ebss to be 4-byte aligned.
         ldr     r0, =__sbss
         ldr     r1, =__ebss
         subs    r1, r1, r0
-        beq     1f
+        bxeq    lr
 
-        sub     r1, r1, #4
         mov     r2, #0
     0:
-        str     r2, [r0, r1]
+        str     r2, [r0], #4
         subs    r1, r1, #4
-        bcs     0b
+        bne     0b
     1:
         bx      lr
 
