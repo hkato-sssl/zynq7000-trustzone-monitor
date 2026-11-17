@@ -9,7 +9,20 @@ struct SectionDescMap {
     attr: MapAttributes,
 }
 
-const ATTR_RAM: MapAttributes = MapAttributes {
+const ATTR_RAM_ROX: MapAttributes = MapAttributes {
+    non_secure: false,
+    non_global: false,
+    shareable: true,
+    access: ReadOnly,
+    memory_attrs: CacheableMemory {
+        inner: WriteBackWriteAlloc,
+        outer: WriteBackWriteAlloc,
+    },
+    domain: u4::new(0),
+    execute_never: false,
+};
+
+const ATTR_RAM_RW: MapAttributes = MapAttributes {
     non_secure: false,
     non_global: false,
     shareable: true,
@@ -19,7 +32,20 @@ const ATTR_RAM: MapAttributes = MapAttributes {
         outer: WriteBackWriteAlloc,
     },
     domain: u4::new(0),
-    execute_never: false,
+    execute_never: true,
+};
+
+const ATTR_NS_RAM: MapAttributes = MapAttributes {
+    non_secure: true,
+    non_global: false,
+    shareable: true,
+    access: FullAccess,
+    memory_attrs: CacheableMemory {
+        inner: WriteBackWriteAlloc,
+        outer: WriteBackWriteAlloc,
+    },
+    domain: u4::new(0),
+    execute_never: true,
 };
 
 const ATTR_DEVICE: MapAttributes = MapAttributes {
@@ -32,14 +58,24 @@ const ATTR_DEVICE: MapAttributes = MapAttributes {
     execute_never: false,
 };
 
-const INITIAL_MAP: [SectionDescMap; 5] = [
+const INITIAL_MAP: [SectionDescMap; 7] = [
     //
     // SectionDescs for PS
     //
     SectionDescMap {
         start: 0x0000_0000,
-        size_mib: 1024,
-        attr: ATTR_RAM,
+        size_mib: 1024 - 64,
+        attr: ATTR_NS_RAM,
+    },
+    SectionDescMap {
+        start: 0x3C00_0000,
+        size_mib: 1,
+        attr: ATTR_RAM_ROX,
+    },
+    SectionDescMap {
+        start: 0x3C10_0000,
+        size_mib: 63,
+        attr: ATTR_RAM_RW,
     },
     SectionDescMap {
         start: 0xE000_0000,
