@@ -11,12 +11,12 @@ REGION_ALIAS("STACKS", DDR_RW);
 REGION_ALIAS("MON_STACKS", DDR_RW_2);
 
 PROVIDE(_hyp_stack_size = 0);
-PROVIDE(_und_stack_size = 16K);
-PROVIDE(_svc_stack_size = 16K);
-PROVIDE(_abt_stack_size = 16K);
-PROVIDE(_irq_stack_size = 16K);
-PROVIDE(_fiq_stack_size = 16K);
-PROVIDE(_sys_stack_size = 16K);
+PROVIDE(_und_stack_size = 0);
+PROVIDE(_svc_stack_size = 0);
+PROVIDE(_abt_stack_size = 0);
+PROVIDE(_irq_stack_size = 0);
+PROVIDE(_fiq_stack_size = 0);
+PROVIDE(_sys_stack_size = 0);
 PROVIDE(_mon_stack_size = 16K);
 
 PROVIDE(_num_cores = 2);

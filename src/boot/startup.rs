@@ -13,8 +13,17 @@ core::arch::global_asm!(
         .global _start
         .type _start, %function
     _start:
-        cpsid   iaf, #{sys_mode}
-        bl      init_sp
+        // Change the processor mode
+        cpsid   iaf, #{mon_mode}
+
+        // Initialie the stack pointer
+        mrc     p15, 0, r0, c0, c0, 5   // Read MPIDR
+        and     r0, r0, #0xFF
+        add     r0, r0, #1
+
+        ldr     sp, =_mon_stack_low_end
+        ldr     r1, =_mon_stack_size
+        mla     sp, r0, r1, sp
 
         // Disable MMU and L1 cache
         movw    r0, #:lower16:{initial_sctlr}
@@ -132,12 +141,12 @@ core::arch::global_asm!(
         bxeq    lr
 
         ldr     r2, =__edata
-        subs    r2, r2, r1
+        teq     r1, r2
         bxeq    lr
 0:
         ldr     ip, [r0], #4
         str     ip, [r1], #4
-        subs    r2, r2, #4
+        teq     r1, r2
         bne     0b
 
         bx      lr
@@ -146,15 +155,15 @@ core::arch::global_asm!(
         // This function requires __sbss and __ebss to be 4-byte aligned.
         ldr     r0, =__sbss
         ldr     r1, =__ebss
-        subs    r1, r1, r0
+        teq     r0, r1
         bxeq    lr
 
         mov     r2, #0
     0:
         str     r2, [r0], #4
-        subs    r1, r1, #4
+        teq     r0, r1
         bne     0b
-    1:
+
         bx      lr
 
         .size _start, . - _start
@@ -162,61 +171,5 @@ core::arch::global_asm!(
     "#,
     initial_sctlr = const SCTLR_RESERVED,
     sctlr_iz = const SCTLR_IZ,
-    sys_mode = const ProcessorMode::Sys as u8,
-);
-
-core::arch::global_asm!(
-    r#"
-        .fpu vfp2
-        .cpu cortex-a9
-        .pushsection .text.init_sp
-        .arm
-
-        .type init_sp, %function
-    init_sp:
-        mrc     p15, 0, r0, c0, c0, 5   // Read MPIDR
-        and     r0, r0, #0xFF
-        add     r0, r0, #1
-
-        cps     #{und_mode}
-        ldr     sp, =_und_stack_low_end
-        ldr     r1, =_und_stack_size
-        mla     sp, r0, r1, sp
-
-        cps     #{abt_mode}
-        ldr     sp, =_abt_stack_low_end
-        ldr     r1, =_abt_stack_size
-        mla     sp, r0, r1, sp
-
-        cps     #{irq_mode}
-        ldr     sp, =_irq_stack_low_end
-        ldr     r1, =_irq_stack_size
-        mla     sp, r0, r1, sp
-
-        cps     #{fiq_mode}
-        ldr     sp, =_fiq_stack_low_end
-        ldr     r1, =_fiq_stack_size
-        mla     sp, r0, r1, sp
-
-        cps     #{svc_mode}
-        ldr     sp, =_svc_stack_low_end
-        ldr     r1, =_svc_stack_size
-        mla     sp, r0, r1, sp
-
-        cps     #{sys_mode}
-        ldr     sp, =_sys_stack_low_end
-        ldr     r1, =_sys_stack_size
-        mla     sp, r0, r1, sp
-
-        bx      lr
-
-        .size init_sp, . - init_sp
-        .popsection
-    "#,
-    sys_mode = const ProcessorMode::Sys as u8,
-    und_mode = const ProcessorMode::Und as u8,
-    abt_mode = const ProcessorMode::Abt as u8,
-    irq_mode = const ProcessorMode::Irq as u8,
-    fiq_mode = const ProcessorMode::Fiq as u8,
-    svc_mode = const ProcessorMode::Svc as u8,
+    mon_mode = const ProcessorMode::Mon as u8,
 );
