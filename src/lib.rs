@@ -10,6 +10,7 @@ pub mod exception;
 pub mod macros;
 pub mod mmu;
 pub mod pl;
+pub mod tz;
 
 #[cfg(target_os = "none")]
 #[panic_handler]
@@ -23,6 +24,7 @@ fn panic(info: &core::panic::PanicInfo) -> ! {
 
 pub fn init() {
     cpu::init();
+    tz::init();
     mmu::init();
     if aarch32_cpu::asm::core_id() == 0 {
         cache::l2::init();
