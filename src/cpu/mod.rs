@@ -1,9 +1,10 @@
+use crate::cpu::register::Mvbar;
+use aarch32_cpu::register::Cpacr;
+
 pub mod register;
 
-use aarch32_cpu::register::{Cpacr, SysRegWrite, Vbar};
-
 unsafe extern "C" {
-    static _vector_table: u8;
+    static _mon_vector_table: u8;
 }
 
 pub enum CpacrAccessPermission {
@@ -16,10 +17,10 @@ pub enum CpacrAccessPermission {
 fn enable_fpu() {
     let cp11 = (CpacrAccessPermission::PrivilegedAndUser as u32) << 22;
     let cp10 = (CpacrAccessPermission::PrivilegedAndUser as u32) << 20;
-    let d = cp11 | cp10;
+    let d = Cpacr(cp11 | cp10);
 
     unsafe {
-        <Cpacr as SysRegWrite>::write_raw(d);
+        Cpacr::write(d);
         aarch32_cpu::asm::isb();
 
         core::arch::asm!(
@@ -34,11 +35,9 @@ fn enable_fpu() {
 }
 
 pub fn init() {
-    unsafe {
-        let vec = core::ptr::addr_of!(_vector_table);
-        <Vbar as SysRegWrite>::write_raw(vec as u32);
-        aarch32_cpu::asm::isb();
-    }
+    let vec = core::ptr::addr_of!(_mon_vector_table);
+    Mvbar::write(Mvbar::new(vec as u32));
+    aarch32_cpu::asm::isb();
 
     enable_fpu();
 }
