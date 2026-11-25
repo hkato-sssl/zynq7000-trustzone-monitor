@@ -1,5 +1,6 @@
 use crate::mmu::map::{SYS_L1_PAGE_TABLE, SYS_MMU};
 use crate::mmu::*;
+use aarch32_cpu::register::{Contextidr, Ttbr0};
 use arbitrary_int::u4;
 
 #[derive(Debug)]
@@ -9,7 +10,7 @@ struct SectionDescMap {
     attr: MapAttributes,
 }
 
-const ATTR_RAM_ROX: MapAttributes = MapAttributes {
+pub const ATTR_RAM_ROX: MapAttributes = MapAttributes {
     non_secure: false,
     non_global: false,
     shareable: true,
@@ -22,7 +23,7 @@ const ATTR_RAM_ROX: MapAttributes = MapAttributes {
     execute_never: false,
 };
 
-const ATTR_RAM_RW: MapAttributes = MapAttributes {
+pub const ATTR_RAM_RW: MapAttributes = MapAttributes {
     non_secure: false,
     non_global: false,
     shareable: true,
@@ -35,7 +36,7 @@ const ATTR_RAM_RW: MapAttributes = MapAttributes {
     execute_never: true,
 };
 
-const ATTR_NS_RAM: MapAttributes = MapAttributes {
+pub const ATTR_NS_RAM: MapAttributes = MapAttributes {
     non_secure: true,
     non_global: false,
     shareable: true,
@@ -48,7 +49,7 @@ const ATTR_NS_RAM: MapAttributes = MapAttributes {
     execute_never: true,
 };
 
-const ATTR_DEVICE: MapAttributes = MapAttributes {
+pub const ATTR_DEVICE: MapAttributes = MapAttributes {
     non_secure: false,
     non_global: false,
     shareable: false,
@@ -64,8 +65,8 @@ const INITIAL_MAP: [SectionDescMap; 7] = [
     //
     SectionDescMap {
         start: 0x0000_0000,
-        size_mib: 1024 - 64,
-        attr: ATTR_NS_RAM,
+        size_mib: 1,
+        attr: ATTR_RAM_RW,
     },
     SectionDescMap {
         start: 0x3C00_0000,
@@ -108,19 +109,19 @@ pub fn init() {
     }
 
     // Set ASID to 0.
-    let ctxidr = aarch32_cpu::register::Contextidr(0);
+    let ctxidr = Contextidr(0);
     unsafe {
-        aarch32_cpu::register::Contextidr::write(ctxidr);
+        Contextidr::write(ctxidr);
     }
 
-    let ttbr0 = aarch32_cpu::register::Ttbr0::new_with_raw_value(0)
+    let ttbr0 = Ttbr0::new_with_raw_value(0)
         .with_address(core::ptr::addr_of!(SYS_L1_PAGE_TABLE) as usize)
         .with_irgn(false)
         .with_nos(false)
         .with_rgn(aarch32_cpu::register::ttbr0::Region::WriteBackWriteAllocCacheable)
         .with_s(true)
         .with_c(true);
-    unsafe { aarch32_cpu::register::Ttbr0::write(ttbr0) }
+    unsafe { Ttbr0::write(ttbr0) }
     crate::mmu::asm::enable_mmu_and_cache();
 
     if aarch32_cpu::asm::core_id() == 0 {

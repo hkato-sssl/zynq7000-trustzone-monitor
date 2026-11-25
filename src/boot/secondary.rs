@@ -50,5 +50,5 @@ fn setup_secondary_boot_vector() {
         }
     }
 
-    crate::cache::d_clean(VECTOR_ADDR as u32);
+    crate::cache::d_clean_range(VECTOR_ADDR as u32, vec_sz as u32);
 }
