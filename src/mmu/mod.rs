@@ -29,6 +29,6 @@ pub unsafe fn debug() {
     let entries = unsafe { &*map::SYS_L1_PAGE_TABLE.entries.get() };
 
     for e in entries.iter().enumerate() {
-        crate::println!("{:03X}: {:?}", e.0, e.1);
+        crate::println!("{:03X}: {:08X}", e.0, e.1);
     }
 }
