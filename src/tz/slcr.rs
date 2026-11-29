@@ -1,16 +1,15 @@
 const LOCK_KEY: u32 = 0x767B;
 const UNLOCK_KEY: u32 = 0xDF0D;
 
-pub fn lock() {
-    let mut slcr = unsafe { zynq7000::slcr::Registers::new_mmio_fixed() };
-
-    slcr.write_lock(LOCK_KEY);
-}
-
-pub fn unlock() {
+pub fn unlock<F>(f: F)
+where
+    F: FnOnce(),
+{
     let mut slcr = unsafe { zynq7000::slcr::Registers::new_mmio_fixed() };
 
     slcr.write_unlock(UNLOCK_KEY);
+    f();
+    slcr.write_lock(LOCK_KEY);
 }
 
 pub fn stop_secondary_processor() {

@@ -2,11 +2,11 @@ use crate::tz::slcr;
 
 pub fn start_secondary_processor() {
     aarch32_cpu::interrupt::free(|| {
-        slcr::unlock();
-        slcr::stop_secondary_processor();
-        setup_secondary_boot_vector();
-        slcr::start_secondary_processor();
-        slcr::lock();
+        slcr::unlock(|| {
+            slcr::stop_secondary_processor();
+            setup_secondary_boot_vector();
+            slcr::start_secondary_processor();
+        });
     });
 }
 
