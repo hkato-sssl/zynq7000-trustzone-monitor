@@ -1,5 +1,6 @@
 pub mod exception;
 pub mod register;
+pub mod slcr;
 
 use crate::cpu::register::Scr;
 

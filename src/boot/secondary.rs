@@ -1,4 +1,4 @@
-use crate::driver::slcr;
+use crate::tz::slcr;
 
 pub fn start_secondary_processor() {
     aarch32_cpu::interrupt::free(|| {
