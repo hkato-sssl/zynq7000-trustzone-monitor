@@ -36,6 +36,24 @@ macro_rules! impl_register {
                 aarch32_cpu::asm::dmb();
                 unsafe { core::ptr::write_volatile($reg as *mut u32, d) }
             }
+
+            pub fn modify<F>(f: F)
+            where
+                F: FnOnce(Self) -> Self,
+            {
+                f(Self::read()).write();
+            }
+        }
+    };
+}
+
+macro_rules! impl_tz_register {
+    ($type:ty, $reg:expr, $all_ns:expr) => {
+        impl_register!($type, $reg);
+        impl $type {
+            pub const fn new_with_all_non_secure() -> Self {
+                Self::new_with_raw_value($all_ns)
+            }
         }
     };
 }
@@ -57,21 +75,21 @@ pub struct Security2Sdio0 {
     #[bit(0, w)]
     state: SecurityState,
 }
-impl_register!(Security2Sdio0, SECURITY2_SDIO0);
+impl_tz_register!(Security2Sdio0, SECURITY2_SDIO0, 0x0000_0001);
 
 #[bitfield(u32, default = 0)]
 pub struct Security3Sdio1 {
     #[bit(0, w)]
     state: SecurityState,
 }
-impl_register!(Security3Sdio1, SECURITY3_SDIO1);
+impl_tz_register!(Security3Sdio1, SECURITY3_SDIO1, 0x0000_0001);
 
 #[bitfield(u32, default = 0)]
 pub struct Security4Qspi {
     #[bit(0, w)]
     state: SecurityState,
 }
-impl_register!(Security4Qspi, SECURITY4_QSPI);
+impl_tz_register!(Security4Qspi, SECURITY4_QSPI, 0x0000_0001);
 
 #[bitfield(u32, default = 0)]
 pub struct Security6ApbSlaves {
@@ -106,14 +124,14 @@ pub struct Security6ApbSlaves {
     #[bit(0, w)]
     can0_s_apb: SecurityState,
 }
-impl_register!(Security6ApbSlaves, SECURITY6_APB_SLAVES);
+impl_tz_register!(Security6ApbSlaves, SECURITY6_APB_SLAVES, 0x0000_7FFF);
 
 #[bitfield(u32, default = 0)]
 pub struct Security7Smc {
     #[bit(0, w)]
     state: SecurityState,
 }
-impl_register!(Security7Smc, SECURITY7_SMC);
+impl_tz_register!(Security7Smc, SECURITY7_SMC, 0x0000_0001);
 
 #[bitfield(u32, default = 0)]
 pub struct DmacRstCtrl {
@@ -127,49 +145,49 @@ pub struct TzOcmRam0 {
     #[bit(0, rw, stride = 1)]
     regions: [SecurityState; 32],
 }
-impl_register!(TzOcmRam0, TZ_OCM_RAM0);
+impl_tz_register!(TzOcmRam0, TZ_OCM_RAM0, 0xFFFF_FFFF);
 
 #[bitfield(u32, default = 0)]
 pub struct TzOcmRam1 {
     #[bit(0, rw, stride = 1)]
     regions: [SecurityState; 32],
 }
-impl_register!(TzOcmRam1, TZ_OCM_RAM1);
+impl_tz_register!(TzOcmRam1, TZ_OCM_RAM1, 0xFFFF_FFFF);
 
 #[bitfield(u32, default = 0)]
 pub struct TzOcm {
     #[bit(0, rw, stride = 1)]
     regions: [SecurityState; 32],
 }
-impl_register!(TzOcm, TZ_OCM);
+impl_tz_register!(TzOcm, TZ_OCM, 0xFFFF_FFFF);
 
 #[bitfield(u32, default = 0)]
 pub struct TzDdrRam {
-    #[bit(0, rw)]
-    state: SecurityState,
+    #[bit(0, rw, stride = 1)]
+    regions: [SecurityState; 32],
 }
-impl_register!(TzDdrRam, TZ_DDR_RAM);
+impl_tz_register!(TzDdrRam, TZ_DDR_RAM, 0xFFFF_FFFF);
 
 #[bitfield(u32, default = 0)]
 pub struct TzDmaNs {
     #[bit(0, rw)]
     dmac_ns: bool,
 }
-impl_register!(TzDmaNs, TZ_DMA_NS);
+impl_tz_register!(TzDmaNs, TZ_DMA_NS, 0x0000_00001);
 
 #[bitfield(u32, default = 0)]
 pub struct TzDmaIrqNs {
     #[bit(0, rw, stride = 1)]
     dma_irq_ns: [bool; 16],
 }
-impl_register!(TzDmaIrqNs, TZ_DMA_IRQ_NS);
+impl_tz_register!(TzDmaIrqNs, TZ_DMA_IRQ_NS, 0x0000_FFFF);
 
 #[bitfield(u32, default = 0)]
 pub struct TzDmaPeriphNs {
     #[bit(0, rw, stride = 1)]
     dmac_periph_ns: [bool; 4],
 }
-impl_register!(TzDmaPeriphNs, TZ_DMA_PERIPH_NS);
+impl_tz_register!(TzDmaPeriphNs, TZ_DMA_PERIPH_NS, 0x0000_000F);
 
 #[bitfield(u32, default = 0)]
 pub struct TzGem {
@@ -178,7 +196,7 @@ pub struct TzGem {
     #[bit(0, rw)]
     e0: SecurityState,
 }
-impl_register!(TzGem, TZ_GEM);
+impl_tz_register!(TzGem, TZ_GEM, 0x0000_0003);
 
 #[bitfield(u32, default = 0)]
 pub struct TzSdio {
@@ -187,7 +205,7 @@ pub struct TzSdio {
     #[bit(0, rw)]
     s0: SecurityState,
 }
-impl_register!(TzSdio, TZ_SDIO);
+impl_tz_register!(TzSdio, TZ_SDIO, 0x0000_0003);
 
 #[bitfield(u32, default = 0)]
 pub struct TzUsb {
@@ -196,7 +214,7 @@ pub struct TzUsb {
     #[bit(0, rw)]
     u0: SecurityState,
 }
-impl_register!(TzUsb, TZ_USB);
+impl_tz_register!(TzUsb, TZ_USB, 0x0000_0003);
 
 #[bitfield(u32, default = 0)]
 pub struct TzFpgaM {
@@ -205,7 +223,7 @@ pub struct TzFpgaM {
     #[bit(0, rw)]
     m0: PortSecurityState,
 }
-impl_register!(TzFpgaM, TZ_FPGA_M);
+impl_tz_register!(TzFpgaM, TZ_FPGA_M, 0x0000_0003);
 
 #[bitfield(u32, default = 0)]
 pub struct TzFpgaAfi {
@@ -218,7 +236,7 @@ pub struct TzFpgaAfi {
     #[bit(0, rw)]
     p0: PortSecurityState,
 }
-impl_register!(TzFpgaAfi, TZ_FPGA_AFI);
+impl_tz_register!(TzFpgaAfi, TZ_FPGA_AFI, 0x0000_000F);
 
 #[bitfield(u32, default = 0)]
 pub struct SecurityFsswS0 {
@@ -249,4 +267,4 @@ pub struct SecurityApb {
     #[bit(0, w)]
     afi0_apb: SecurityState,
 }
-impl_register!(SecurityApb, SECURITY_APB);
+impl_tz_register!(SecurityApb, SECURITY_APB, 0x0000_003F);
