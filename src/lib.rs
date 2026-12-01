@@ -34,5 +34,7 @@ pub fn init() {
 
     if aarch32_cpu::asm::core_id() == 0 {
         boot::start_secondary_processor();
+    } else {
+        boot::notify_wake_up();
     }
 }
