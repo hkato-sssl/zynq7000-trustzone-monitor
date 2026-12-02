@@ -1,7 +1,6 @@
 use crate::mmu::map::{SYS_L1_PAGE_TABLE, SYS_MMU};
 use crate::mmu::*;
 use aarch32_cpu::register::{Contextidr, Ttbr0};
-use arbitrary_int::u4;
 
 #[derive(Debug)]
 struct SectionDescMap {
@@ -9,55 +8,6 @@ struct SectionDescMap {
     size_mib: u16,
     attr: MapAttributes,
 }
-
-pub const ATTR_RAM_ROX: MapAttributes = MapAttributes {
-    non_secure: false,
-    non_global: false,
-    shareable: true,
-    access: ReadOnly,
-    memory_attrs: CacheableMemory {
-        inner: WriteBackWriteAlloc,
-        outer: WriteBackWriteAlloc,
-    },
-    domain: u4::new(0),
-    execute_never: false,
-};
-
-pub const ATTR_RAM_RW: MapAttributes = MapAttributes {
-    non_secure: false,
-    non_global: false,
-    shareable: true,
-    access: FullAccess,
-    memory_attrs: CacheableMemory {
-        inner: WriteBackWriteAlloc,
-        outer: WriteBackWriteAlloc,
-    },
-    domain: u4::new(0),
-    execute_never: true,
-};
-
-pub const ATTR_NS_RAM: MapAttributes = MapAttributes {
-    non_secure: true,
-    non_global: false,
-    shareable: true,
-    access: FullAccess,
-    memory_attrs: CacheableMemory {
-        inner: WriteBackWriteAlloc,
-        outer: WriteBackWriteAlloc,
-    },
-    domain: u4::new(0),
-    execute_never: true,
-};
-
-pub const ATTR_DEVICE: MapAttributes = MapAttributes {
-    non_secure: false,
-    non_global: false,
-    shareable: false,
-    access: FullAccess,
-    memory_attrs: ShareableDevice,
-    domain: u4::new(0),
-    execute_never: false,
-};
 
 const INITIAL_MAP: [SectionDescMap; 7] = [
     //
