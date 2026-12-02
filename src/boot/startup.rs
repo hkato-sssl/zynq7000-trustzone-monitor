@@ -143,7 +143,7 @@ core::arch::global_asm!(
         ldr     r2, =__edata
         teq     r1, r2
         bxeq    lr
-0:
+    0:
         ldr     ip, [r0], #4
         str     ip, [r1], #4
         teq     r1, r2
