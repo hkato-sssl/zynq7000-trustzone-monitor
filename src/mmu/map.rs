@@ -485,7 +485,9 @@ impl<'a> PageTable<'a> {
         // Update a page descriptor using break-before-make.
 
         self.write_desc(idx, INVALID_PAGE);
-        TlbIMvaIs::write(vaddr as u32);
+        unsafe {
+            TlbIMvaIs::write(vaddr);
+        }
         aarch32_cpu::asm::dsb();
         self.write_desc(idx, desc.raw_value());
     }
@@ -694,7 +696,9 @@ impl<const N: usize> L1Table<N> {
         // Update a section descriptor using break-before-make.
 
         self.write_desc(idx, INVALID_SECTION);
-        TlbIMvaIs::write(vaddr as u32);
+        unsafe {
+            TlbIMvaIs::write(vaddr);
+        }
         aarch32_cpu::asm::dsb();
         self.write_desc(idx, desc.raw_value());
     }

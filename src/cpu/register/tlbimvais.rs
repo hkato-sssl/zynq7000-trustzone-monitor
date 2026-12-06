@@ -14,7 +14,7 @@ impl SysReg for TlbIMvaIs {
 impl SysRegWrite for TlbIMvaIs {}
 
 impl TlbIMvaIs {
-    pub fn write(mva: u32) {
-        unsafe { <Self as SysRegWrite>::write_raw(mva) }
+    pub unsafe fn write(mva: usize) {
+        unsafe { <Self as SysRegWrite>::write_raw(mva as u32) }
     }
 }
