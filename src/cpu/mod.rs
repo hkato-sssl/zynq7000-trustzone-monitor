@@ -36,7 +36,7 @@ fn enable_fpu() {
 
 pub fn init() {
     let vec = core::ptr::addr_of!(_mon_vector_table);
-    Mvbar::write(Mvbar::new(vec as u32));
+    unsafe { Mvbar::write(Mvbar::new(vec as usize)); }
     aarch32_cpu::asm::isb();
 
     enable_fpu();

@@ -3,7 +3,7 @@ use aarch32_cpu::register::{SysReg, SysRegRead, SysRegWrite};
 #[derive(Debug, Copy, Clone)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
-pub struct Mvbar(pub u32);
+pub struct Mvbar(usize);
 
 impl SysReg for Mvbar {
     const CP: u32 = 15;
@@ -18,17 +18,17 @@ impl SysRegRead for Mvbar {}
 impl SysRegWrite for Mvbar {}
 
 impl Mvbar {
-    pub fn new(v: u32) -> Self {
+    pub fn new(v: usize) -> Self {
         Self(v)
     }
 
     pub fn read() -> Self {
-        Self(<Self as SysRegRead>::read_raw())
+        Self(<Self as SysRegRead>::read_raw() as usize)
     }
 
-    pub fn write(d: Self) {
+    pub unsafe fn write(d: Self) {
         unsafe {
-            <Self as SysRegWrite>::write_raw(d.0);
+            <Self as SysRegWrite>::write_raw(d.0 as u32);
         }
     }
 }
