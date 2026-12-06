@@ -20,17 +20,25 @@ core::arch::global_asm!(
         // save the other mode's context
         add     r0, fp, #{abt_sp_offset}
         cps     #{abt_mode}
+        mrs     r1, spsr
         str     sp, [r0], #4
         str     lr, [r0], #4
+        str     r1, [r0], #4
         cps     #{fiq_mode}
+        mrs     r1, spsr
         str     sp, [r0], #4
         str     lr, [r0], #4
+        str     r1, [r0], #4
         cps     #{irq_mode}
+        mrs     r1, spsr
         str     sp, [r0], #4
         str     lr, [r0], #4
+        str     r1, [r0], #4
         cps     #{svc_mode}
+        mrs     r1, spsr
         str     sp, [r0], #4
         str     lr, [r0], #4
+        str     r1, [r0], #4
         cps     #{und_mode}
 
         // Adjust PC
@@ -79,10 +87,22 @@ fn dump(und: &UndInfo) {
     println!("R11(FP): 0x{:08X}", und.reg[11]);
     println!("R12(IP): 0x{:08X}", und.reg[12]);
     println!(" USR SP: 0x{:08X}  LR: 0x{:08X}", und.usr_sp, und.usr_lr);
-    println!(" ABT SP: 0x{:08X}  LR: 0x{:08X}", und.abt_sp, und.abt_lr);
-    println!(" FIQ SP: 0x{:08X}  LR: 0x{:08X}", und.fiq_sp, und.fiq_lr);
-    println!(" IRQ SP: 0x{:08X}  LR: 0x{:08X}", und.irq_sp, und.irq_lr);
-    println!(" SVC SP: 0x{:08X}  LR: 0x{:08X}", und.svc_sp, und.svc_lr);
+    println!(
+        " ABT SP: 0x{:08X}  LR: 0x{:08X}  SPSR: 0x{:08X}",
+        und.abt_sp, und.abt_lr, und.abt_spsr
+    );
+    println!(
+        " FIQ SP: 0x{:08X}  LR: 0x{:08X}  SPSR: 0x{:08X}",
+        und.fiq_sp, und.fiq_lr, und.fiq_spsr
+    );
+    println!(
+        " IRQ SP: 0x{:08X}  LR: 0x{:08X}  SPSR: 0x{:08X}",
+        und.irq_sp, und.irq_lr, und.irq_spsr
+    );
+    println!(
+        " SVC SP: 0x{:08X}  LR: 0x{:08X}  SPSR: 0x{:08X}",
+        und.svc_sp, und.svc_lr, und.svc_spsr
+    );
 }
 
 #[unsafe(no_mangle)]

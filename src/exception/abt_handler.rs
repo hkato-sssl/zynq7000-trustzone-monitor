@@ -26,17 +26,25 @@ macro_rules! asm_abort_handler {
 
                 add     r0, fp, #{und_sp_offset}
                 cps     #{und_mode}
+                mrs     r1, spsr
                 str     sp, [r0], #4
                 str     lr, [r0], #4
+                str     r1, [r0], #4
                 cps     #{fiq_mode}
+                mrs     r1, spsr
                 str     sp, [r0], #4
                 str     lr, [r0], #4
+                str     r1, [r0], #4
                 cps     #{irq_mode}
+                mrs     r1, spsr
                 str     sp, [r0], #4
                 str     lr, [r0], #4
+                str     r1, [r0], #4
                 cps     #{svc_mode}
+                mrs     r1, spsr
                 str     sp, [r0], #4
                 str     lr, [r0], #4
+                str     r1, [r0], #4
                 cps     #{abt_mode}
 
                 mov     r0, fp
@@ -90,10 +98,22 @@ fn dump(abt: &AbtInfo) {
     println!("R11(FP): 0x{:08X}", abt.reg[11]);
     println!("R12(IP): 0x{:08X}", abt.reg[12]);
     println!(" USR SP: 0x{:08X}  LR: 0x{:08X}", abt.usr_sp, abt.usr_lr);
-    println!(" UND SP: 0x{:08X}  LR: 0x{:08X}", abt.und_sp, abt.und_lr);
-    println!(" FIQ SP: 0x{:08X}  LR: 0x{:08X}", abt.fiq_sp, abt.fiq_lr);
-    println!(" IRQ SP: 0x{:08X}  LR: 0x{:08X}", abt.irq_sp, abt.irq_lr);
-    println!(" SVC SP: 0x{:08X}  LR: 0x{:08X}", abt.svc_sp, abt.svc_lr);
+    println!(
+        " UND SP: 0x{:08X}  LR: 0x{:08X}  SPSR: 0x{:08X}",
+        abt.und_sp, abt.und_lr, abt.und_spsr
+    );
+    println!(
+        " FIQ SP: 0x{:08X}  LR: 0x{:08X}  SPSR: 0x{:08X}",
+        abt.fiq_sp, abt.fiq_lr, abt.fiq_spsr
+    );
+    println!(
+        " IRQ SP: 0x{:08X}  LR: 0x{:08X}  SPSR: 0x{:08X}",
+        abt.irq_sp, abt.irq_lr, abt.irq_spsr
+    );
+    println!(
+        " SVC SP: 0x{:08X}  LR: 0x{:08X}  SPSR: 0x{:08X}",
+        abt.svc_sp, abt.svc_lr, abt.svc_spsr
+    );
 }
 
 #[unsafe(no_mangle)]
