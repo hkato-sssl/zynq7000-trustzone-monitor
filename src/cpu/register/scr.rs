@@ -1,7 +1,7 @@
 use aarch32_cpu::register::{SysReg, SysRegRead, SysRegWrite};
+use bitbybit::bitfield;
 
-#[bitbybit::bitfield(u32)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[bitfield(u32, default = 0)]
 pub struct Scr {
     #[bit(6, rw)]
     net: bool,
@@ -36,16 +36,18 @@ impl Scr {
         Self::new_with_raw_value(<Self as SysRegRead>::read_raw())
     }
 
-    pub fn write(d: Self) {
+    pub unsafe fn write(d: Self) {
         unsafe {
             <Self as SysRegWrite>::write_raw(d.raw_value());
         }
     }
 
-    pub fn modify<F>(f: F)
+    pub unsafe fn modify<F>(f: F)
     where
         F: FnOnce(Self) -> Self,
     {
-        Self::write(f(Self::read()));
+        unsafe {
+            Self::write(f(Self::read()));
+        }
     }
 }

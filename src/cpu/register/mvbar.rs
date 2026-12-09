@@ -1,9 +1,6 @@
 use aarch32_cpu::register::{SysReg, SysRegRead, SysRegWrite};
 
-#[derive(Debug, Copy, Clone)]
-#[cfg_attr(feature = "defmt", derive(defmt::Format))]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
-pub struct Mvbar(usize);
+pub struct Mvbar(pub usize);
 
 impl SysReg for Mvbar {
     const CP: u32 = 15;

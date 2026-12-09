@@ -1,23 +1,30 @@
-use crate::cpu::register::Mvbar;
-use aarch32_cpu::register::Cpacr;
-
 pub mod register;
 
+use crate::cpu::register::Mvbar;
+use crate::cpu::register::{AccessRight, Cpacr};
+use aarch32_cpu::register::Vbar;
+
 unsafe extern "C" {
+    static _vector_table: u8;
     static _mon_vector_table: u8;
 }
 
-pub enum CpacrAccessPermission {
-    Deninde = 0b00,
-    Privileged = 0b01,
-    Reserved = 0b10,
-    PrivilegedAndUser = 0b11,
+pub fn init() {
+    let vec = Vbar(core::ptr::addr_of!(_vector_table) as u32);
+    let mvec = core::ptr::addr_of!(_mon_vector_table);
+    unsafe {
+        Vbar::write(vec);
+        Mvbar::write(Mvbar::new(mvec as usize));
+    }
+    aarch32_cpu::asm::isb();
+
+    enable_fpu();
 }
 
 fn enable_fpu() {
-    let cp11 = (CpacrAccessPermission::PrivilegedAndUser as u32) << 22;
-    let cp10 = (CpacrAccessPermission::PrivilegedAndUser as u32) << 20;
-    let d = Cpacr(cp11 | cp10);
+    let d = Cpacr::DEFAULT
+        .with_cp(11, AccessRight::FullAccess)
+        .with_cp(10, AccessRight::FullAccess);
 
     unsafe {
         Cpacr::write(d);
@@ -32,12 +39,4 @@ fn enable_fpu() {
             "#
         );
     }
-}
-
-pub fn init() {
-    let vec = core::ptr::addr_of!(_mon_vector_table);
-    unsafe { Mvbar::write(Mvbar::new(vec as usize)); }
-    aarch32_cpu::asm::isb();
-
-    enable_fpu();
 }
