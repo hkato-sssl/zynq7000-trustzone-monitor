@@ -1,5 +1,4 @@
-use crate::exception::UndInfo;
-use crate::println;
+use crate::exception::ExcInfo;
 use aarch32_cpu::register::cpsr::ProcessorMode;
 
 core::arch::global_asm!(
@@ -11,106 +10,76 @@ core::arch::global_asm!(
         .type _asm_undefined_handler, %function
         .balign 4
     _asm_undefined_handler:
-        // Save the user mode context
-        sub     sp, sp, #{und_info_size}
+        // Save the previous context.
+
+        cpsid   af, #{mon_mode}
+        sub     sp, sp, #{exc_info_size}
         stmia   sp, {{r0-r12, sp, lr}}^
         mov     fp, sp
-        bic     sp, sp, #7
+        bic     sp, fp, #7      // align SP to 8-byte
 
-        // save the other mode's context
-        add     r0, fp, #{abt_sp_offset}
-        cps     #{abt_mode}
-        mrs     r1, spsr
-        str     sp, [r0], #4
-        str     lr, [r0], #4
-        str     r1, [r0], #4
-        cps     #{fiq_mode}
-        mrs     r1, spsr
-        str     sp, [r0], #4
-        str     lr, [r0], #4
-        str     r1, [r0], #4
-        cps     #{irq_mode}
-        mrs     r1, spsr
-        str     sp, [r0], #4
-        str     lr, [r0], #4
-        str     r1, [r0], #4
-        cps     #{svc_mode}
-        mrs     r1, spsr
-        str     sp, [r0], #4
-        str     lr, [r0], #4
-        str     r1, [r0], #4
         cps     #{und_mode}
-
-        // Adjust PC
         mrs     r0, spsr
         tst     r0, #(1 << 5)   // Test SPSR.T
-        subeq   lr, lr, #4
         subne   lr, lr, #2
+        subeq   lr, lr, #4
         str     lr, [fp, #{pc_offset}]
         str     r0, [fp, #{spsr_offset}]
 
-        mov     r0, fp
-        bl      undefined_handler
+        // save the other mode's context.
 
+        add     r0, fp, #{fiq_regs_offset}
+        cps     #{fiq_mode}
+        stmia   r0!, {{r8-r12}}
+        mrs     r1, spsr
+        stmia   r0!, {{sp, lr}}
+        str     r1, [r0], #4
+        cps     #{irq_mode}
+        mrs     r1, spsr
+        stmia   r0!, {{sp, lr}}
+        str     r1, [r0], #4
+        cps     #{svc_mode}
+        mrs     r1, spsr
+        stmia   r0!, {{sp, lr}}
+        str     r1, [r0], #4
+        cps     #{mon_mode}
+        mrs     r1, spsr
+        add     r2, fp, #{exc_info_size}
+        stmia   r0!, {{r2, lr}}
+        str     r1, [r0], #4
+        cps     #{abt_mode}
+        mrs     r1, spsr
+        stmia   r0!, {{sp, lr}}
+        str     r1, [r0], #4
+        cps     #{und_mode}
+        mrs     r1, spsr
+        stmia   r0!, {{sp, lr}}
+        str     r1, [r0], #4
+
+        cps     #{mon_mode}
+        mov     r0, fp
+        bl      mon_exc_handler
+
+        // Return from exception handler.
+        // Note: Restore only lr_mon and User mode registers.
+
+        ldr     lr, [fp, #{mon_lr_offset}]
         add     sp, fp, #{pc_offset}
         ldmia   fp, {{r0-r12, sp, lr}}^
         rfefd   sp!
 
-        .size _asm_undefined_handler, . - _asm_undefined_handler
+        .size _asm_und_handler, . - _asm_und_handler
         .popsection
     "#,
-    und_info_size = const size_of::<UndInfo>(),
-    abt_mode = const ProcessorMode::Abt as u8,
+    exc_info_size = const size_of::<ExcInfo>(),
+    fiq_regs_offset = const core::mem::offset_of!(ExcInfo, fiq_regs),
+    mon_lr_offset = const core::mem::offset_of!(ExcInfo, mon_lr),
+    pc_offset = const core::mem::offset_of!(ExcInfo, pc),
+    spsr_offset = const core::mem::offset_of!(ExcInfo, spsr),
     fiq_mode = const ProcessorMode::Fiq as u8,
     irq_mode = const ProcessorMode::Irq as u8,
     svc_mode = const ProcessorMode::Svc as u8,
+    mon_mode = const ProcessorMode::Mon as u8,
+    abt_mode = const ProcessorMode::Abt as u8,
     und_mode = const ProcessorMode::Und as u8,
-    abt_sp_offset = const core::mem::offset_of!(UndInfo, abt_sp),
-    pc_offset = const core::mem::offset_of!(UndInfo, pc),
-    spsr_offset = const core::mem::offset_of!(UndInfo, spsr),
 );
-
-fn dump(und: &UndInfo) {
-    println!("   SPSR: 0x{:08X}", und.spsr);
-    println!("     PC: 0x{:08X}", und.pc);
-    println!("     R0: 0x{:08X}", und.reg[0]);
-    println!("     R1: 0x{:08X}", und.reg[1]);
-    println!("     R2: 0x{:08X}", und.reg[2]);
-    println!("     R3: 0x{:08X}", und.reg[3],);
-    println!("     R4: 0x{:08X}", und.reg[4]);
-    println!("     R5: 0x{:08X}", und.reg[5]);
-    println!("     R6: 0x{:08X}", und.reg[6]);
-    println!("     R7: 0x{:08X}", und.reg[7]);
-    println!("     R8: 0x{:08X}", und.reg[8]);
-    println!("     R9: 0x{:08X}", und.reg[9]);
-    println!("R10(SL): 0x{:08X}", und.reg[10]);
-    println!("R11(FP): 0x{:08X}", und.reg[11]);
-    println!("R12(IP): 0x{:08X}", und.reg[12]);
-    println!(" USR SP: 0x{:08X}  LR: 0x{:08X}", und.usr_sp, und.usr_lr);
-    println!(
-        " ABT SP: 0x{:08X}  LR: 0x{:08X}  SPSR: 0x{:08X}",
-        und.abt_sp, und.abt_lr, und.abt_spsr
-    );
-    println!(
-        " FIQ SP: 0x{:08X}  LR: 0x{:08X}  SPSR: 0x{:08X}",
-        und.fiq_sp, und.fiq_lr, und.fiq_spsr
-    );
-    println!(
-        " IRQ SP: 0x{:08X}  LR: 0x{:08X}  SPSR: 0x{:08X}",
-        und.irq_sp, und.irq_lr, und.irq_spsr
-    );
-    println!(
-        " SVC SP: 0x{:08X}  LR: 0x{:08X}  SPSR: 0x{:08X}",
-        und.svc_sp, und.svc_lr, und.svc_spsr
-    );
-}
-
-#[unsafe(no_mangle)]
-pub extern "C" fn undefined_handler(und: *mut UndInfo) {
-    let und = unsafe { &mut *und };
-
-    println!("\n#### Undefined instruction exception ####\n");
-    dump(und);
-
-    loop {}
-}

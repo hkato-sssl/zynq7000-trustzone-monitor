@@ -1,137 +1,85 @@
-use crate::exception::AbtInfo;
-use crate::println;
+use crate::exception::ExcInfo;
 use aarch32_cpu::register::cpsr::ProcessorMode;
-use aarch32_cpu::register::{Dfar, Dfsr, Ifar, Ifsr, SysRegRead};
 
 macro_rules! asm_abort_handler {
-    ($handler:ident, $adjust:expr) => {
+    ($entry_name:ident, $adjust:expr) => {
         core::arch::global_asm!(
+            concat!(".pushsection .text.", stringify!($entry_name)),
+            ".arm",
+            concat!(".global ", stringify!($entry_name)),
+            concat!(".type ", stringify!($entry_name), ", %function"),
+            ".balign 4",
+            concat!(stringify!($entry_name), ":"),
             r#"
-                .cpu cortex-a9
-                .pushsection .text._asm{handler}
-                .arm
-                .global _asm{handler}
-                .type _asm{handler}, %function
-                .balign 4
-            _asm{handler}:
-                // Save the previous context
+                // Save the previous context.
+
+                cpsid   af
                 sub     lr, lr, #{adjust}
-                srsfd   sp, #{abt_mode}
+                srsfd   sp, #{mon_mode}
+                cps     #{mon_mode}
                 sub     sp, sp, #{exc_info_size}
                 stmia   sp, {{r0-r12, sp, lr}}^
                 mov     fp, sp
                 bic     sp, fp, #7      // align SP to 8-byte
 
-                // save the other mode's context
+                // save the other mode's context.
 
-                add     r0, fp, #{und_sp_offset}
-                cps     #{und_mode}
-                mrs     r1, spsr
-                str     sp, [r0], #4
-                str     lr, [r0], #4
-                str     r1, [r0], #4
+                add     r0, fp, #{fiq_regs_offset}
                 cps     #{fiq_mode}
+                stmia   r0!, {{r8-r12}}
                 mrs     r1, spsr
-                str     sp, [r0], #4
-                str     lr, [r0], #4
+                stmia   r0!, {{sp, lr}}
                 str     r1, [r0], #4
                 cps     #{irq_mode}
                 mrs     r1, spsr
-                str     sp, [r0], #4
-                str     lr, [r0], #4
+                stmia   r0!, {{sp, lr}}
                 str     r1, [r0], #4
                 cps     #{svc_mode}
                 mrs     r1, spsr
-                str     sp, [r0], #4
-                str     lr, [r0], #4
+                stmia   r0!, {{sp, lr}}
+                str     r1, [r0], #4
+                cps     #{mon_mode}
+                mrs     r1, spsr
+                add     r2, fp, #{exc_info_size}
+                stmia   r0!, {{r2, lr}}
                 str     r1, [r0], #4
                 cps     #{abt_mode}
+                mrs     r1, spsr
+                stmia   r0!, {{sp, lr}}
+                str     r1, [r0], #4
+                cps     #{und_mode}
+                mrs     r1, spsr
+                stmia   r0!, {{sp, lr}}
+                str     r1, [r0], #4
 
+                cps     #{mon_mode}
                 mov     r0, fp
-                bl      {handler}
+                bl      mon_exc_handler
 
+                // Return from exception handler.
+                // Note: Restore only lr_mon and User mode registers.
+
+                ldr     lr, [fp, #{mon_lr_offset}]
                 add     sp, fp, #{pc_offset}
                 ldmia   fp, {{r0-r12, sp, lr}}^
                 rfefd   sp!
-
-                .size _asm{handler}, . - _asm{handler}
-                .popsection
             "#,
-            handler = sym $handler,
+            concat!(".size ", stringify!(entry_name), ", . - ", stringify!(entry_name)),
+            ".popsection",
             adjust = const $adjust as u8,
-            abt_mode = const ProcessorMode::Abt as u8,
-            und_mode = const ProcessorMode::Und as u8,
+            exc_info_size = const size_of::<ExcInfo>(),
+            fiq_regs_offset = const core::mem::offset_of!(ExcInfo, fiq_regs),
+            mon_lr_offset = const core::mem::offset_of!(ExcInfo, mon_lr),
+            pc_offset = const core::mem::offset_of!(ExcInfo, pc),
             fiq_mode = const ProcessorMode::Fiq as u8,
             irq_mode = const ProcessorMode::Irq as u8,
             svc_mode = const ProcessorMode::Svc as u8,
-            exc_info_size = const size_of::<AbtInfo>(),
-            und_sp_offset = const core::mem::offset_of!(AbtInfo, und_sp),
-            pc_offset = const core::mem::offset_of!(AbtInfo, pc),
+            mon_mode = const ProcessorMode::Mon as u8,
+            abt_mode = const ProcessorMode::Abt as u8,
+            und_mode = const ProcessorMode::Und as u8,
         );
     }
 }
 
-asm_abort_handler!(_prefetch_abort_handler, 4);
-asm_abort_handler!(_data_abort_handler, 8);
-
-fn dump(abt: &AbtInfo) {
-    let dfsr = <Dfsr as SysRegRead>::read_raw();
-    let dfar = <Dfar as SysRegRead>::read_raw();
-    let ifsr = <Ifsr as SysRegRead>::read_raw();
-    let ifar = <Ifar as SysRegRead>::read_raw();
-
-    println!("   DFSR: 0x{:08X} DFAR: 0x{:08X}", dfsr, dfar);
-    println!("   IFSR: 0x{:08X} IFAR: 0x{:08X}", ifsr, ifar);
-    println!("   SPSR: 0x{:08X}", abt.spsr);
-    println!("     PC: 0x{:08X}", abt.pc);
-    println!("     R0: 0x{:08X}", abt.reg[0]);
-    println!("     R1: 0x{:08X}", abt.reg[1]);
-    println!("     R2: 0x{:08X}", abt.reg[2]);
-    println!("     R3: 0x{:08X}", abt.reg[3],);
-    println!("     R4: 0x{:08X}", abt.reg[4]);
-    println!("     R5: 0x{:08X}", abt.reg[5]);
-    println!("     R6: 0x{:08X}", abt.reg[6]);
-    println!("     R7: 0x{:08X}", abt.reg[7]);
-    println!("     R8: 0x{:08X}", abt.reg[8]);
-    println!("     R9: 0x{:08X}", abt.reg[9]);
-    println!("R10(SL): 0x{:08X}", abt.reg[10]);
-    println!("R11(FP): 0x{:08X}", abt.reg[11]);
-    println!("R12(IP): 0x{:08X}", abt.reg[12]);
-    println!(" USR SP: 0x{:08X}  LR: 0x{:08X}", abt.usr_sp, abt.usr_lr);
-    println!(
-        " UND SP: 0x{:08X}  LR: 0x{:08X}  SPSR: 0x{:08X}",
-        abt.und_sp, abt.und_lr, abt.und_spsr
-    );
-    println!(
-        " FIQ SP: 0x{:08X}  LR: 0x{:08X}  SPSR: 0x{:08X}",
-        abt.fiq_sp, abt.fiq_lr, abt.fiq_spsr
-    );
-    println!(
-        " IRQ SP: 0x{:08X}  LR: 0x{:08X}  SPSR: 0x{:08X}",
-        abt.irq_sp, abt.irq_lr, abt.irq_spsr
-    );
-    println!(
-        " SVC SP: 0x{:08X}  LR: 0x{:08X}  SPSR: 0x{:08X}",
-        abt.svc_sp, abt.svc_lr, abt.svc_spsr
-    );
-}
-
-#[unsafe(no_mangle)]
-pub extern "C" fn _data_abort_handler(abt: *const AbtInfo) {
-    let abt = unsafe { &*abt };
-
-    println!("\n#### Data Abort ####\n");
-    dump(abt);
-
-    loop {}
-}
-
-#[unsafe(no_mangle)]
-pub extern "C" fn _prefetch_abort_handler(abt: *const AbtInfo) {
-    let abt = unsafe { &*abt };
-
-    println!("\n#### Prefetch Abort ####\n");
-    dump(abt);
-
-    loop {}
-}
+asm_abort_handler!(_asm_prefetch_abort_handler, 4);
+asm_abort_handler!(_asm_data_abort_handler, 8);
