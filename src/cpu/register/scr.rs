@@ -50,4 +50,13 @@ impl Scr {
             Self::write(f(Self::read()));
         }
     }
+
+    pub unsafe fn write_ns(fg: bool) {
+        aarch32_cpu::asm::dsb();
+        aarch32_cpu::asm::isb();
+        unsafe {
+            Self::modify(|reg| reg.with_ns(fg));
+        }
+        aarch32_cpu::asm::isb();
+    }
 }
