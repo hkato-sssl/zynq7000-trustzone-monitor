@@ -1,8 +1,8 @@
-use crate::exception::ExcInfo;
+use crate::exception::{ExcCause, ExcInfo};
 use aarch32_cpu::register::cpsr::ProcessorMode;
 
 macro_rules! asm_abort_handler {
-    ($entry_name:ident, $adjust:expr) => {
+    ($entry_name:ident, $adjust:expr, $cause:expr) => {
         core::arch::global_asm!(
             concat!(".pushsection .text.", stringify!($entry_name)),
             ".arm",
@@ -53,7 +53,8 @@ macro_rules! asm_abort_handler {
                 str     r1, [r0], #4
 
                 cps     #{mon_mode}
-                mov     r0, fp
+                mov     r0, #{cause}
+                mov     r1, fp
                 bl      mon_exc_handler
 
                 // Return from exception handler.
@@ -67,6 +68,7 @@ macro_rules! asm_abort_handler {
             concat!(".size ", stringify!(entry_name), ", . - ", stringify!(entry_name)),
             ".popsection",
             adjust = const $adjust as u8,
+            cause = const $cause as u8,
             exc_info_size = const size_of::<ExcInfo>(),
             fiq_regs_offset = const core::mem::offset_of!(ExcInfo, fiq_regs),
             mon_lr_offset = const core::mem::offset_of!(ExcInfo, mon_lr),
@@ -81,5 +83,5 @@ macro_rules! asm_abort_handler {
     }
 }
 
-asm_abort_handler!(_asm_prefetch_abort_handler, 4);
-asm_abort_handler!(_asm_data_abort_handler, 8);
+asm_abort_handler!(_asm_prefetch_abort_handler, 4, ExcCause::PrefetchAbort);
+asm_abort_handler!(_asm_data_abort_handler, 8, ExcCause::DataAbort);

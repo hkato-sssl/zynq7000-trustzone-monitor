@@ -1,4 +1,4 @@
-use crate::exception::ExcInfo;
+use crate::exception::{ExcCause, ExcInfo};
 use aarch32_cpu::register::cpsr::ProcessorMode;
 
 core::arch::global_asm!(
@@ -56,7 +56,8 @@ core::arch::global_asm!(
         str     r1, [r0], #4
 
         cps     #{mon_mode}
-        mov     r0, fp
+        mov     r0, #{cause}
+        mov     r1, fp
         bl      mon_exc_handler
 
         // Return from exception handler.
@@ -70,6 +71,7 @@ core::arch::global_asm!(
         .size _asm_svc_handler, . - _asm_svc_handler
         .popsection
     "#,
+    cause = const ExcCause::Svc as u8,
     exc_info_size = const size_of::<ExcInfo>(),
     fiq_regs_offset = const core::mem::offset_of!(ExcInfo, fiq_regs),
     mon_lr_offset = const core::mem::offset_of!(ExcInfo, mon_lr),

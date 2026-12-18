@@ -7,6 +7,32 @@ mod und_handler;
 
 use crate::println;
 
+#[derive(Debug)]
+#[repr(u32)]
+pub enum ExcCause {
+    Unknown = 0,
+    UndefinedInstruction = 1,
+    Svc = 2,
+    PrefetchAbort = 3,
+    DataAbort = 4,
+    Irq = 5,
+    Fiq = 6,
+}
+
+impl From<u32> for ExcCause {
+    fn from(d: u32) -> Self {
+        match d {
+            1 => ExcCause::UndefinedInstruction,
+            2 => ExcCause::Svc,
+            3 => ExcCause::PrefetchAbort,
+            4 => ExcCause::DataAbort,
+            5 => ExcCause::Irq,
+            6 => ExcCause::Fiq,
+            _ => ExcCause::Unknown,
+        }
+    }
+}
+
 #[repr(C)]
 pub struct ExcInfo {
     pub regs: [u32; 13],
