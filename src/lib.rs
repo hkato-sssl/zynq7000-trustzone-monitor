@@ -10,6 +10,7 @@ pub mod exception;
 pub mod macros;
 pub mod mmu;
 pub mod pl;
+pub mod test;
 pub mod tz;
 
 #[cfg(target_os = "none")]

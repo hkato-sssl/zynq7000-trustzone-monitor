@@ -9,7 +9,7 @@ pub use init::init;
 
 use crate::cpu::register::Scr;
 use crate::tz::exception::NsExitCause;
-use crate::tz::ns_context::{NsBankedRegisters, NsCoreRegisters, NsRegisters, NsSystemRegisters};
+use crate::tz::ns_context::{NsBankedRegisters, NsCoreRegisters, NsRegisters};
 
 unsafe extern "C" {
     fn _asm_launch_ns_world(core: *mut NsCoreRegisters, banked: *const NsBankedRegisters) -> u32;
