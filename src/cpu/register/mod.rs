@@ -15,6 +15,22 @@ pub mod ttbr1;
 pub mod vir;
 
 pub use aarch32_cpu::mmu::CachePolicy;
+pub use aarch32_cpu::register::Adfsr;
+pub use aarch32_cpu::register::Aifsr;
+pub use aarch32_cpu::register::Contextidr;
+pub use aarch32_cpu::register::Csselr;
+pub use aarch32_cpu::register::Dacr;
+pub use aarch32_cpu::register::Dfar;
+pub use aarch32_cpu::register::Dfsr;
+pub use aarch32_cpu::register::Fcseidr;
+pub use aarch32_cpu::register::Ifar;
+pub use aarch32_cpu::register::Ifsr;
+pub use aarch32_cpu::register::Par;
+pub use aarch32_cpu::register::Tpidrprw;
+pub use aarch32_cpu::register::Tpidruro;
+pub use aarch32_cpu::register::Tpidrurw;
+pub use aarch32_cpu::register::Vbar;
+
 pub use actlr::Actlr;
 pub use cpacr::AccessRight;
 pub use cpacr::Cpacr;
