@@ -24,7 +24,6 @@ fn panic(info: &core::panic::PanicInfo) -> ! {
 
 pub fn init() {
     cpu::init();
-    tz::init();
     mmu::init();
     if aarch32_cpu::asm::core_id() == 0 {
         cache::l2::init();
@@ -34,6 +33,7 @@ pub fn init() {
 
     if aarch32_cpu::asm::core_id() == 0 {
         boot::start_secondary_processor();
+        tz::init();
     } else {
         boot::notify_wake_up();
     }
