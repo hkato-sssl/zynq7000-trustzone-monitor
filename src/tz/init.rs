@@ -20,9 +20,7 @@ use crate::tz::remap;
 use crate::tz::slcr;
 
 pub fn init() {
-    crate::println!("Start");
     init_ns_world();
-    crate::println!("Done");
 }
 
 fn init_ns_world() {
@@ -33,55 +31,55 @@ fn init_ns_world() {
 }
 
 fn init_tz_configuration_registers() {
-    let d = Security2Sdio0::new_with_all_non_secure();
+    let d = Security2Sdio0::new_all_non_secure();
     d.write();
 
-    let d = Security3Sdio1::new_with_all_non_secure();
+    let d = Security3Sdio1::new_all_non_secure();
     d.write();
 
-    let d = Security4Qspi::new_with_all_non_secure();
+    let d = Security4Qspi::new_all_non_secure();
     d.write();
 
-    let d = Security6ApbSlaves::new_with_all_non_secure();
+    let d = Security6ApbSlaves::new_all_non_secure();
     d.write();
 
-    let d = Security7Smc::new_with_all_non_secure();
+    let d = Security7Smc::new_all_non_secure();
     d.write();
 
-    let d = TzOcmRam0::new_with_all_non_secure();
+    let d = TzOcmRam0::new_all_non_secure();
     d.write();
 
-    let d = TzOcmRam1::new_with_all_non_secure();
+    let d = TzOcmRam1::new_all_non_secure();
     d.write();
 
-    let d = TzOcm::new_with_all_non_secure();
+    let d = TzOcm::new_all_non_secure();
     d.write();
 
-    let d = TzDdrRam::new_with_all_non_secure();
+    let d = TzDdrRam::new_all_non_secure();
     d.write();
 
-    let d = TzDmaNs::new_with_all_non_secure();
+    let d = TzDmaNs::new_all_non_secure();
     d.write();
 
-    let d = TzDmaIrqNs::new_with_all_non_secure();
+    let d = TzDmaIrqNs::new_all_non_secure();
     d.write();
 
-    let d = TzDmaPeriphNs::new_with_all_non_secure();
+    let d = TzDmaPeriphNs::new_all_non_secure();
     d.write();
 
-    let d = TzGem::new_with_all_non_secure();
+    let d = TzGem::new_all_non_secure();
     d.write();
 
-    let d = TzSdio::new_with_all_non_secure();
+    let d = TzSdio::new_all_non_secure();
     d.write();
 
-    let d = TzUsb::new_with_all_non_secure();
+    let d = TzUsb::new_all_non_secure();
     d.write();
 
-    let d = TzFpgaM::new_with_all_non_secure();
+    let d = TzFpgaM::new_all_non_secure();
     d.write();
 
-    let d = TzFpgaAfi::new_with_all_non_secure();
+    let d = TzFpgaAfi::new_all_non_secure();
     d.write();
 }
 

@@ -51,7 +51,7 @@ macro_rules! impl_tz_register {
     ($type:ty, $reg:expr, $all_ns:expr) => {
         impl_register!($type, $reg);
         impl $type {
-            pub const fn new_with_all_non_secure() -> Self {
+            pub const fn new_all_non_secure() -> Self {
                 Self::new_with_raw_value($all_ns)
             }
         }
