@@ -1,4 +1,3 @@
-use crate::cpu::register::Actlr;
 use crate::cpu::register::Nmrr;
 use crate::cpu::register::Prrr;
 use crate::cpu::register::Scr;
@@ -6,6 +5,7 @@ use crate::cpu::register::Sctlr;
 use crate::cpu::register::Ttbcr;
 use crate::cpu::register::Ttbr0;
 use crate::cpu::register::Ttbr1;
+use crate::cpu::register::{Spsr, SpsrM};
 use aarch32_cpu::register::Adfsr;
 use aarch32_cpu::register::Aifsr;
 use aarch32_cpu::register::Contextidr;
@@ -45,17 +45,19 @@ pub struct NsCoreRegisters {
     pub usr_sp: u32,
     pub usr_lr: u32,
     pub pc: u32,
-    pub spsr: u32,
+    pub spsr: Spsr,
 }
 
 impl NsCoreRegisters {
+    const INIT_SPSR: Spsr = Spsr::new_with_raw_value(SpsrM::Usr as u32);
+
     pub const fn new() -> Self {
         Self {
             regs: [0; 13],
             usr_sp: 0,
             usr_lr: 0,
             pc: 0,
-            spsr: 0,
+            spsr: Self::INIT_SPSR,
         }
     }
 }
@@ -107,7 +109,6 @@ impl NsBankedRegisters {
 pub struct NsSystemRegisters {
     pub csselr: Csselr,
     pub sctlr: Sctlr,
-    pub actlr: Actlr,
     pub ttbr0: Ttbr0,
     pub ttbr1: Ttbr1,
     pub ttbcr: Ttbcr,
@@ -134,7 +135,6 @@ impl NsSystemRegisters {
         Self {
             csselr: Csselr::new_with_raw_value(0),
             sctlr: Sctlr::new_with_raw_value(0),
-            actlr: Actlr::new_with_raw_value(0),
             ttbr0: Ttbr0::new_with_raw_value(0),
             ttbr1: Ttbr1::new_with_raw_value(0),
             ttbcr: Ttbcr::new_with_raw_value(0),
@@ -168,7 +168,6 @@ impl NsSystemRegisters {
         let regs = Self {
             csselr: Csselr::read(),
             sctlr: Sctlr::read(),
-            actlr: Actlr::read(),
             ttbr0: Ttbr0::read(),
             ttbr1: Ttbr1::read(),
             ttbcr: Ttbcr::read(),
@@ -210,7 +209,6 @@ impl NsSystemRegisters {
         unsafe {
             Csselr::write(self.csselr);
             Sctlr::write(self.sctlr);
-            //Actlr::write(self.actlr);
             Ttbr0::write(self.ttbr0);
             Ttbr1::write(self.ttbr1);
             Ttbcr::write(self.ttbcr);
@@ -243,10 +241,9 @@ impl NsSystemRegisters {
 const INIT_NS_SYSTEM_REGISTERS: NsSystemRegisters = NsSystemRegisters {
     csselr: Csselr::new_with_raw_value(0),
     sctlr: Sctlr::DEFAULT.with_nmfi(true).with_i(true).with_z(true),
-    actlr: Actlr::DEFAULT,
-    ttbr0: Ttbr0::DEFAULT,
-    ttbr1: Ttbr1::DEFAULT,
-    ttbcr: Ttbcr::DEFAULT,
+    ttbr0: Ttbr0::new_with_raw_value(0),
+    ttbr1: Ttbr1::new_with_raw_value(0),
+    ttbcr: Ttbcr::new_with_raw_value(0),
     dacr: Dacr::new_with_raw_value(0),
     dfsr: Dfsr::new_with_raw_value(0),
     ifsr: Ifsr::new_with_raw_value(0),
@@ -255,8 +252,8 @@ const INIT_NS_SYSTEM_REGISTERS: NsSystemRegisters = NsSystemRegisters {
     dfar: Dfar(0),
     ifar: Ifar(0),
     par: Par(0),
-    prrr: Prrr::DEFAULT,
-    nmrr: Nmrr::DEFAULT,
+    prrr: Prrr::new_with_raw_value(0),
+    nmrr: Nmrr::new_with_raw_value(0),
     vbar: Vbar(0),
     fcseidr: Fcseidr(0),
     contextidr: Contextidr(0),
