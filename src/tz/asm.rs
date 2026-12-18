@@ -1,4 +1,4 @@
-use crate::tz::NsCoreRegisters;
+use crate::tz::ns_context::NsCoreRegisters;
 use aarch32_cpu::register::cpsr::ProcessorMode;
 
 core::arch::global_asm!(

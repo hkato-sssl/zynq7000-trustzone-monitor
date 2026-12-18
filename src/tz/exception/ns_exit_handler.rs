@@ -1,4 +1,4 @@
-use crate::tz::NsExitCause;
+use crate::tz::exception::NsExitCause;
 use aarch32_cpu::register::cpsr::ProcessorMode;
 
 macro_rules! asm_ns_exit_handler {

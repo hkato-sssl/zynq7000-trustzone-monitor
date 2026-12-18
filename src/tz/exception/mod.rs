@@ -22,3 +22,27 @@ core::arch::global_asm!(
         .popsection
     "#
 );
+
+#[derive(Debug)]
+#[repr(u32)]
+pub enum NsExitCause {
+    Unknown = 0,
+    Smc = 1,
+    PrefetchAbort = 2,
+    DataAbort = 3,
+    Irq = 4,
+    Fiq = 5,
+}
+
+impl From<u32> for NsExitCause {
+    fn from(d: u32) -> Self {
+        match d {
+            1 => NsExitCause::Smc,
+            2 => NsExitCause::PrefetchAbort,
+            3 => NsExitCause::DataAbort,
+            4 => NsExitCause::Irq,
+            5 => NsExitCause::Fiq,
+            _ => NsExitCause::Unknown,
+        }
+    }
+}
