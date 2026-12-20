@@ -18,7 +18,6 @@ unsafe extern "C" {
 
 pub unsafe fn launch_ns_world(ctx: &mut NsRegisters) -> NsExitCause {
     unsafe {
-        Scr::write_ns(true);
         ctx.system.write();
     }
 
