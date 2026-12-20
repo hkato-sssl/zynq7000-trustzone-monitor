@@ -1,1 +1,1 @@
-mod test_01_undefined_instruction;
+mod test_01_smc;
