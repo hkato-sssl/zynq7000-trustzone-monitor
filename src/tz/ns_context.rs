@@ -51,8 +51,7 @@ pub struct NsCoreRegisters {
 impl NsCoreRegisters {
     const INIT_SPSR: Spsr = Spsr::new_with_raw_value(SpsrM::Svc as u32)
         .with_i(true)
-        .with_f(true)
-        .with_a(true);
+        .with_f(true);
 
     pub const fn new() -> Self {
         Self {
