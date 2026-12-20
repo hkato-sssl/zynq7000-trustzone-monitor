@@ -49,7 +49,10 @@ pub struct NsCoreRegisters {
 }
 
 impl NsCoreRegisters {
-    const INIT_SPSR: Spsr = Spsr::new_with_raw_value(SpsrM::Usr as u32);
+    const INIT_SPSR: Spsr = Spsr::new_with_raw_value(SpsrM::Svc as u32)
+        .with_i(true)
+        .with_f(true)
+        .with_a(true);
 
     pub const fn new() -> Self {
         Self {
@@ -134,7 +137,7 @@ impl NsSystemRegisters {
     pub const fn new() -> Self {
         Self {
             csselr: Csselr::new_with_raw_value(0),
-            sctlr: Sctlr::new_with_raw_value(0),
+            sctlr: Sctlr::DEFAULT.with_nmfi(true).with_i(true).with_z(true),
             ttbr0: Ttbr0::new_with_raw_value(0),
             ttbr1: Ttbr1::new_with_raw_value(0),
             ttbcr: Ttbcr::new_with_raw_value(0),
@@ -236,32 +239,4 @@ impl NsSystemRegisters {
             }
         }
     }
-}
-
-const INIT_NS_SYSTEM_REGISTERS: NsSystemRegisters = NsSystemRegisters {
-    csselr: Csselr::new_with_raw_value(0),
-    sctlr: Sctlr::DEFAULT.with_nmfi(true).with_i(true).with_z(true),
-    ttbr0: Ttbr0::new_with_raw_value(0),
-    ttbr1: Ttbr1::new_with_raw_value(0),
-    ttbcr: Ttbcr::new_with_raw_value(0),
-    dacr: Dacr::new_with_raw_value(0),
-    dfsr: Dfsr::new_with_raw_value(0),
-    ifsr: Ifsr::new_with_raw_value(0),
-    adfsr: Adfsr(0),
-    aifsr: Aifsr(0),
-    dfar: Dfar(0),
-    ifar: Ifar(0),
-    par: Par(0),
-    prrr: Prrr::new_with_raw_value(0),
-    nmrr: Nmrr::new_with_raw_value(0),
-    vbar: Vbar(0),
-    fcseidr: Fcseidr(0),
-    contextidr: Contextidr(0),
-    tpidrurw: Tpidrurw(0),
-    tpidruro: Tpidruro(0),
-    tpidrprw: Tpidrprw(0),
-};
-
-pub const fn initial_ns_system_registers() -> NsSystemRegisters {
-    INIT_NS_SYSTEM_REGISTERS
 }
