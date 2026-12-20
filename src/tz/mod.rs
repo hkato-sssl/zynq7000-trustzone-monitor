@@ -21,7 +21,6 @@ pub unsafe fn launch_ns_world(ctx: &mut NsRegisters) -> NsExitCause {
         Scr::write_ns(true);
         ctx.system.write();
     }
-    crate::println!("{:08X}", ctx.core.pc);
 
     let core = core::ptr::from_mut(&mut ctx.core);
     let banked = core::ptr::from_ref(&ctx.banked);

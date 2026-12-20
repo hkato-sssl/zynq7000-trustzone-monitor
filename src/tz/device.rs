@@ -31,17 +31,19 @@ macro_rules! impl_register {
                 Self::new_with_raw_value(d)
             }
 
-            pub fn write(&self) {
+            pub unsafe fn write(&self) {
                 let d = self.raw_value();
                 aarch32_cpu::asm::dmb();
                 unsafe { core::ptr::write_volatile($reg as *mut u32, d) }
             }
 
-            pub fn modify<F>(f: F)
+            pub unsafe fn modify<F>(f: F)
             where
                 F: FnOnce(Self) -> Self,
             {
-                f(Self::read()).write();
+                unsafe {
+                    f(Self::read()).write();
+                }
             }
         }
     };
