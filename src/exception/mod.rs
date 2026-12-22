@@ -78,25 +78,30 @@ impl ExcInfo {
         println!("R10(SL): 0x{:08X}", self.regs[10]);
         println!("R11(FP): 0x{:08X}", self.regs[11]);
         println!("R12(IP): 0x{:08X}", self.regs[12]);
-        println!(" USR SP: 0x{:08X}  LR: 0x{:08X}", self.usr_sp, self.usr_lr);
+        println!("USR  SP: 0x{:08X}  LR: 0x{:08X}", self.usr_sp, self.usr_lr);
+        println!("FIQ  R8: 0x{:08X}", self.fiq_regs[0]);
+        println!("     R9: 0x{:08X}", self.fiq_regs[1]);
+        println!("    R10: 0x{:08X}", self.fiq_regs[2]);
+        println!("    R11: 0x{:08X}", self.fiq_regs[3]);
+        println!("    R12: 0x{:08X}", self.fiq_regs[4]);
         println!(
-            " FIQ SP: 0x{:08X}  LR: 0x{:08X}  SPSR: 0x{:08X}",
+            "     SP: 0x{:08X}  LR: 0x{:08X}  SPSR: 0x{:08X}",
             self.fiq_sp, self.fiq_lr, self.fiq_spsr
         );
         println!(
-            " IRQ SP: 0x{:08X}  LR: 0x{:08X}  SPSR: 0x{:08X}",
+            "IRQ  SP: 0x{:08X}  LR: 0x{:08X}  SPSR: 0x{:08X}",
             self.irq_sp, self.irq_lr, self.irq_spsr
         );
         println!(
-            " SVC SP: 0x{:08X}  LR: 0x{:08X}  SPSR: 0x{:08X}",
+            "SVC  SP: 0x{:08X}  LR: 0x{:08X}  SPSR: 0x{:08X}",
             self.svc_sp, self.svc_lr, self.svc_spsr
         );
         println!(
-            " ABT SP: 0x{:08X}  LR: 0x{:08X}  SPSR: 0x{:08X}",
+            "ABT  SP: 0x{:08X}  LR: 0x{:08X}  SPSR: 0x{:08X}",
             self.abt_sp, self.abt_lr, self.abt_spsr
         );
         println!(
-            " UND SP: 0x{:08X}  LR: 0x{:08X}  SPSR: 0x{:08X}",
+            "UND  SP: 0x{:08X}  LR: 0x{:08X}  SPSR: 0x{:08X}",
             self.und_sp, self.und_lr, self.und_spsr
         );
     }
