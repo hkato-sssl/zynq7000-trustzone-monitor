@@ -3,14 +3,20 @@ use bitbybit::bitfield;
 
 #[bitfield(u32, default = 0)]
 pub struct Nsacr {
-    #[bit(19, rw)]
-    rfr: bool,
+    #[bit(18, rw)]
+    ns_smp: bool,
+    #[bit(17, rw)]
+    tl: bool,
+    #[bit(16, rw)]
+    ple: bool,
     #[bit(15, rw)]
     nsasedis: bool,
     #[bit(14, rw)]
     nsd32dis: bool,
-    #[bit(0, rw, stride = 1)]
-    cp: [bool; 14],
+    #[bit(11, rw)]
+    cp11: bool,
+    #[bit(10, rw)]
+    cp10: bool,
 }
 
 impl SysReg for Nsacr {
@@ -34,5 +40,21 @@ impl Nsacr {
         unsafe {
             <Self as SysRegWrite>::write_raw(d.raw_value());
         }
+    }
+}
+
+impl core::fmt::Debug for Nsacr {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        write!(
+            f,
+            "NS_SMP={}, TL={}, PLE={}, NSASEDIS={}, NSD32DIS={}, CP11={}, CP10={}",
+            self.ns_smp() as u8,
+            self.tl() as u8,
+            self.ple() as u8,
+            self.nsasedis() as u8,
+            self.nsd32dis() as u8,
+            self.cp11() as u8,
+            self.cp10() as u8
+        )
     }
 }

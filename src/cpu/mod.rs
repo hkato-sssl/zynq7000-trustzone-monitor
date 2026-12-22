@@ -1,6 +1,7 @@
 pub mod register;
 
 use crate::cpu::register::Mvbar;
+use crate::cpu::register::Scr;
 use crate::cpu::register::{AccessRight, Cpacr};
 use aarch32_cpu::register::Vbar;
 
@@ -19,6 +20,28 @@ pub fn init() {
     aarch32_cpu::asm::isb();
 
     enable_fpu();
+}
+
+pub unsafe fn with_non_secure<F, R>(f: F) -> R
+where
+    F: FnOnce() -> R,
+{
+    let d = Scr::read();
+    if !d.ns() {
+        unsafe {
+            Scr::write_ns(true);
+        }
+    }
+
+    let ret: R = f();
+
+    if !d.ns() {
+        unsafe {
+            Scr::write_ns(false);
+        }
+    }
+
+    ret
 }
 
 fn enable_fpu() {

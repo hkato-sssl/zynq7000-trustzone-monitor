@@ -7,7 +7,6 @@ pub mod slcr;
 
 pub use init::init;
 
-use crate::cpu::register::Scr;
 use crate::tz::exception::NsExitCause;
 use crate::tz::ns_context::{NsBankedRegisters, NsCoreRegisters, NsRegisters};
 

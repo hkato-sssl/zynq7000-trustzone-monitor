@@ -60,3 +60,19 @@ impl Scr {
         aarch32_cpu::asm::isb();
     }
 }
+
+impl core::fmt::Debug for Scr {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        write!(
+            f,
+            "NET={}, AW={}, FW={}, EA={}, FIQ={}, IRQ={}, NS={}",
+            self.net() as u8,
+            self.aw() as u8,
+            self.fw() as u8,
+            self.ea() as u8,
+            self.fiq() as u8,
+            self.irq() as u8,
+            self.ns() as u8
+        )
+    }
+}

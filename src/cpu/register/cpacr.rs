@@ -1,6 +1,7 @@
 use aarch32_cpu::register::{SysReg, SysRegRead, SysRegWrite};
 use bitbybit::{bitenum, bitfield};
 
+#[derive(Debug)]
 #[bitenum(u2, exhaustive = true)]
 pub enum AccessRight {
     AccessDenined = 0b00,
@@ -40,5 +41,18 @@ impl Cpacr {
         unsafe {
             <Self as SysRegWrite>::write_raw(d.raw_value());
         }
+    }
+}
+
+impl core::fmt::Debug for Cpacr {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        write!(
+            f,
+            "ASEDIS={}, D32DIS={}, CP11={:?}, CP10={:?}",
+            self.asedis() as u8,
+            self.d32dis() as u8,
+            self.cp(11),
+            self.cp(10)
+        )
     }
 }

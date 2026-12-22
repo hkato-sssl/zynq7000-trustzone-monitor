@@ -3,11 +3,11 @@ use bitbybit::bitfield;
 
 #[bitfield(u32, default = 0)]
 pub struct Isr {
-    #[bit(8, rw)]
+    #[bit(8, r)]
     a: bool,
-    #[bit(7, rw)]
+    #[bit(7, r)]
     i: bool,
-    #[bit(6, rw)]
+    #[bit(6, r)]
     f: bool,
 }
 
@@ -24,5 +24,17 @@ impl SysRegRead for Isr {}
 impl Isr {
     pub fn read() -> Self {
         Self::new_with_raw_value(<Self as SysRegRead>::read_raw())
+    }
+}
+
+impl core::fmt::Debug for Isr {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        write!(
+            f,
+            "A={}, I={}, F={}",
+            self.a() as u8,
+            self.i() as u8,
+            self.f() as u8
+        )
     }
 }

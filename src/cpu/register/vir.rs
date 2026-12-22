@@ -34,3 +34,15 @@ impl Vir {
         }
     }
 }
+
+impl core::fmt::Debug for Vir {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        write!(
+            f,
+            "VA={}, VI={}, VF={}",
+            self.va() as u8,
+            self.vi() as u8,
+            self.vf() as u8
+        )
+    }
+}

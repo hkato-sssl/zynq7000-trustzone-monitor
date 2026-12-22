@@ -1,6 +1,7 @@
 use aarch32_cpu::register::{SysReg, SysRegRead, SysRegWrite};
 use bitbybit::{bitenum, bitfield};
 
+#[derive(Debug)]
 #[bitenum(u2, exhaustive = true)]
 pub enum PrimaryTexMapping {
     StronglyOrdered = 0b00,
@@ -9,7 +10,7 @@ pub enum PrimaryTexMapping {
     Reserved = 0b11,
 }
 
-#[bitfield(u32, default = 0)]
+#[bitfield(u32, default = 0, debug)]
 pub struct Prrr {
     #[bit(24, rw, stride = 1)]
     nos: [bool; 8],

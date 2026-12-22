@@ -32,3 +32,14 @@ impl Sder {
         }
     }
 }
+
+impl core::fmt::Debug for Sder {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        write!(
+            f,
+            "SUNIDEN={}, SUIDEN={}",
+            self.suniden() as u8,
+            self.suiden() as u8
+        )
+    }
+}
